@@ -1,0 +1,7 @@
+---
+# We connect as root, so no privilege escalation (become) is needed.
+- name: Deploy Keycloak
+  hosts: keycloak
+  gather_facts: true
+  roles:
+    - keycloak

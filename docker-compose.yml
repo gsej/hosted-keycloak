@@ -1,0 +1,62 @@
+# Deployment compose for the Proxmox LXC.
+#
+# Uses absolute paths to the data/secret location that Ansible provisions on the
+# box (/opt/hosted-keycloak-data).
+#
+# Run (Ansible does this): docker compose up -d --build
+services:
+  postgres:
+    # Keep pinned to a major version. A major upgrade (e.g. 17 -> 18) needs a
+    # dump and restore, not just a new tag.
+    image: postgres:17
+    env_file:
+      # POSTGRES_PASSWORD — delivered by Ansible, on the container rootfs (not the mount).
+      - /opt/hosted-keycloak-data/.env
+    environment:
+      - POSTGRES_DB=keycloak
+      - POSTGRES_USER=keycloak
+      # A subdirectory: the mount's root holds ext4's lost+found, and initdb
+      # refuses a non-empty directory.
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      # Dedicated persistent mount (Terraform), included in vzdump backups.
+      - /opt/hosted-keycloak-data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+
+  keycloak:
+    build:
+      context: ./code/keycloak
+      dockerfile: Dockerfile
+    command: ["start", "--optimized"]
+    env_file:
+      # KC_DB_PASSWORD and the first admin login (KC_BOOTSTRAP_ADMIN_*).
+      - /opt/hosted-keycloak-data/.env
+    environment:
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
+      - KC_DB_USERNAME=keycloak
+      # Public URL: users' browsers and the apps see Keycloak here, through
+      # home-proxy (Caddy on .227), which terminates TLS.
+      - KC_HOSTNAME=https://auth.gsej.co.uk
+      # The admin console is LAN only: home-proxy doesn't route /admin.
+      - KC_HOSTNAME_ADMIN=http://192.168.1.250:8080
+      # Plain HTTP between Caddy and Keycloak.
+      - KC_HTTP_ENABLED=true
+      - KC_PROXY_HEADERS=xforwarded
+      # Only trust X-Forwarded-* from home-proxy.
+      - KC_PROXY_TRUSTED_ADDRESSES=192.168.1.227
+    ports:
+      - "8080:8080"
+      # Management (health) port, for Ansible's readiness check only.
+      - "127.0.0.1:9000:9000"
+    # Keycloak sizes its JVM heap from this limit (70%). The docs recommend
+    # 2 GB for small production setups.
+    mem_limit: 2g
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: always

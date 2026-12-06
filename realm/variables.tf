@@ -1,0 +1,23 @@
+variable "keycloak_url" {
+  description = "Keycloak's base URL on the LAN (the admin API is not public)"
+  type        = string
+  default     = "http://192.168.1.250:8080"
+}
+
+variable "keycloak_admin_username" {
+  description = "Admin in the master realm (KC_BOOTSTRAP_ADMIN_USERNAME in ansible/secrets/.env)"
+  type        = string
+  default     = "admin"
+}
+
+variable "keycloak_admin_password" {
+  description = "Its password (KC_BOOTSTRAP_ADMIN_PASSWORD). From TF_VAR_keycloak_admin_password in ~/.config/homelab/secrets.env."
+  type        = string
+  sensitive   = true
+}
+
+variable "gsej_initial_password" {
+  description = "gsej's first password, temporary: Keycloak makes them change it at first login. Only used when the user is created. From TF_VAR_keycloak_gsej_initial_password."
+  type        = string
+  sensitive   = true
+}
