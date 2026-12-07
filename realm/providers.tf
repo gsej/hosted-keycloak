@@ -1,4 +1,4 @@
-# Talks to Keycloak's admin API directly on the LAN (home-proxy doesn't route the
+# Talks to Keycloak's admin API directly on the LAN (hosted-caddy doesn't route the
 # admin paths), logging in to the `master` realm as the bootstrap admin.
 provider "keycloak" {
   url       = var.keycloak_url

@@ -20,7 +20,7 @@ resource "proxmox_virtual_environment_container" "keycloak" {
   vm_id     = var.container_id
 
   # Unprivileged: Keycloak's login pages are internet-facing (through the
-  # home-proxy reverse proxy) and it needs no device passthrough, so the stronger
+  # hosted-caddy reverse proxy) and it needs no device passthrough, so the stronger
   # isolation of an unprivileged container is the right call. nesting + keyctl
   # are still needed for Docker-in-LXC (both require root@pam auth — see
   # providers.tf).

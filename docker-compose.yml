@@ -40,14 +40,14 @@ services:
       - KC_DB_URL=jdbc:postgresql://postgres:5432/keycloak
       - KC_DB_USERNAME=keycloak
       # Public URL: users' browsers and the apps see Keycloak here, through
-      # home-proxy (Caddy on .227), which terminates TLS.
+      # hosted-caddy (Caddy on .227), which terminates TLS.
       - KC_HOSTNAME=https://auth.gsej.co.uk
-      # The admin console is LAN only: home-proxy doesn't route /admin.
+      # The admin console is LAN only: hosted-caddy doesn't route /admin.
       - KC_HOSTNAME_ADMIN=http://192.168.1.250:8080
       # Plain HTTP between Caddy and Keycloak.
       - KC_HTTP_ENABLED=true
       - KC_PROXY_HEADERS=xforwarded
-      # Only trust X-Forwarded-* from home-proxy.
+      # Only trust X-Forwarded-* from hosted-caddy.
       - KC_PROXY_TRUSTED_ADDRESSES=192.168.1.227
     ports:
       - "8080:8080"

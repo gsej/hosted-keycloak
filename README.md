@@ -8,7 +8,7 @@ Connect (OIDC) against the **`gsej`** realm.
 | | |
 |---|---|
 | Host | M900 Proxmox, LXC **110** `hosted-keycloak-m900` @ **192.168.1.250** |
-| Public URL | `https://auth.gsej.co.uk` (through `home-proxy`, Caddy on `.227`) |
+| Public URL | `https://auth.gsej.co.uk` (through `hosted-caddy`, Caddy on `.227`) |
 | OIDC issuer | `https://auth.gsej.co.uk/realms/gsej` |
 | Admin console | `http://192.168.1.250:8080/admin/` (**LAN only**) |
 | Software | Keycloak 26.8.2 + Postgres 17, in Docker |
@@ -27,7 +27,7 @@ once Keycloak is running.
 
 ## What's public
 
-home-proxy routes only the paths Keycloak's
+hosted-caddy routes only the paths Keycloak's
 [reverse proxy guide](https://www.keycloak.org/server/reverseproxy) lists as
 public: `/realms/*` (except `/realms/master/*`, the admin realm), `/resources/*`
 and `/.well-known/*`. Everything else, including `/admin`, gets a 404. The admin
@@ -59,7 +59,7 @@ admin console instead, then update `secrets.env` and Dashlane.
 2. `infra/plan-m900.sh`, then `infra/apply-m900.sh`: creates the LXC.
 3. Push this repo, then `./deploy.sh`: installs Docker and starts Keycloak.
 4. `realm/plan.sh`, then `realm/apply.sh`: creates the `gsej` realm and user.
-5. Add the `auth.gsej.co.uk` block to `home-proxy` and deploy it (needs the DNS
+5. Add the `auth.gsej.co.uk` block to `hosted-caddy` and deploy it (needs the DNS
    A record `auth` → the home IP, DNS only).
 6. Check from outside the LAN:
    `https://auth.gsej.co.uk/realms/gsej/.well-known/openid-configuration`.

@@ -1,6 +1,6 @@
 # The `gsej` realm: the users the home apps (me-logger, later me-glipper and
 # me-tracker) sign in with. Its OIDC endpoints are public at
-# https://auth.gsej.co.uk/realms/gsej/ through home-proxy.
+# https://auth.gsej.co.uk/realms/gsej/ through hosted-caddy.
 resource "keycloak_realm" "gsej" {
   realm        = "gsej"
   enabled      = true
