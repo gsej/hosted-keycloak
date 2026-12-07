@@ -16,7 +16,7 @@ variable "keycloak_admin_password" {
   sensitive   = true
 }
 
-variable "gsej_initial_password" {
+variable "keycloak_gsej_initial_password" {
   description = "gsej's first password, temporary: Keycloak makes them change it at first login. Only used when the user is created. From TF_VAR_keycloak_gsej_initial_password."
   type        = string
   sensitive   = true

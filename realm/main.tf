@@ -50,7 +50,7 @@ resource "keycloak_user" "gsej" {
   # for a new password at first login, so the one in Terraform state is soon
   # useless.
   initial_password {
-    value     = var.gsej_initial_password
+    value     = var.keycloak_gsej_initial_password
     temporary = true
   }
 }
