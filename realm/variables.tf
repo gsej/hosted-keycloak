@@ -11,13 +11,13 @@ variable "keycloak_admin_username" {
 }
 
 variable "keycloak_admin_password" {
-  description = "Its password (KC_BOOTSTRAP_ADMIN_PASSWORD). From TF_VAR_keycloak_admin_password in ~/.config/homelab/secrets.env."
+  description = "Its password (KC_BOOTSTRAP_ADMIN_PASSWORD). The wrappers read it from the KeePassXC entry hosted-keycloak.admin.password."
   type        = string
   sensitive   = true
 }
 
 variable "keycloak_gsej_initial_password" {
-  description = "gsej's first password, temporary: Keycloak makes them change it at first login. Only used when the user is created. From TF_VAR_keycloak_gsej_initial_password."
+  description = "gsej's first password, temporary: Keycloak makes them change it at first login. Only used when the user is created. The wrappers read it from the KeePassXC entry hosted-keycloak.gsej.initial-password."
   type        = string
   sensitive   = true
 }

@@ -40,22 +40,24 @@ trusts `X-Forwarded-*` headers only from `.227`.
 |---|---|---|
 | Deploy key | KeePassXC entry `hosted-keycloak.deploy-key`, served by its SSH agent (`ansible/secrets/deploy_key.pub` is committed) | Terraform (injects the public key), Ansible |
 | Postgres password, first admin login | `ansible/secrets/.env` (gitignored; copy `env.sample`) | Both containers |
-| `TF_VAR_proxmox_m900_password` | `~/.config/homelab/secrets.env` | `infra/` |
-| `TF_VAR_keycloak_admin_password` | `~/.config/homelab/secrets.env` | `realm/`: must equal `KC_BOOTSTRAP_ADMIN_PASSWORD` |
-| `TF_VAR_keycloak_gsej_initial_password` | `~/.config/homelab/secrets.env` | `realm/`: gsej's first password, which must be changed at first login |
+| Proxmox `root@pam` password | KeePassXC entry `proxmox-m900.root.password` | `infra/` wrappers |
+| Keycloak admin password (`master` realm, user `admin`) | KeePassXC entry `hosted-keycloak.admin.password` | `realm/` wrappers (as `TF_VAR_keycloak_admin_password`): must equal `KC_BOOTSTRAP_ADMIN_PASSWORD` |
+| gsej's initial password | KeePassXC entry `hosted-keycloak.gsej.initial-password` | `realm/` wrappers: gsej's first password, which must be changed at first login |
 
-The master copy of each is in Dashlane. `realm/`'s Terraform state is local and
+The KeePassXC entries are in its `homelab` group, read through Secret Service
+(`secret-tool`), so KeePassXC must be unlocked. On a new machine, add one with
+`secret-tool store --label=<entry> Title <entry>`. `realm/`'s Terraform state is local and
 gitignored: it holds gsej's initial password (temporary), and later the apps'
 client secrets.
 
 The bootstrap admin is created only on Keycloak's **first** start. Changing
 `KC_BOOTSTRAP_ADMIN_*` afterwards changes nothing: change the password in the
-admin console instead, then update `secrets.env` and Dashlane.
+admin console instead, then update `hosted-keycloak.admin.password` in KeePassXC.
 
 ## First build
 
 1. `cp ansible/secrets/env.sample ansible/secrets/.env` and fill it in. Add the
-   two `TF_VAR_keycloak_*` lines to `~/.config/homelab/secrets.env`.
+   KeePassXC entries in "Secrets".
 2. `infra/plan-m900.sh`, then `infra/apply-m900.sh`: creates the LXC.
 3. Push this repo, then `./deploy.sh`: installs Docker and starts Keycloak.
 4. `realm/plan.sh`, then `realm/apply.sh`: creates the `gsej` realm and user.
