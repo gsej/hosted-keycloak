@@ -5,7 +5,7 @@ variable "keycloak_url" {
 }
 
 variable "keycloak_admin_username" {
-  description = "Admin in the master realm (KC_BOOTSTRAP_ADMIN_USERNAME in ansible/secrets/.env)"
+  description = "Admin in the master realm (KC_BOOTSTRAP_ADMIN_USERNAME; keycloak_admin_username in the Ansible role)"
   type        = string
   default     = "admin"
 }

@@ -1,26 +1,17 @@
 ---
-# --- Pre-flight: deploy secrets must exist on the control machine -----------
-# The file is gitignored; a missing one would otherwise fail later with a
-# cryptic "copy: could not find src". Check up front with a clear message.
-- name: Check the deploy secret files exist (control machine)
-  ansible.builtin.stat:
-    path: "{{ item }}"
-  loop:
-    - "{{ keycloak_env_src }}"
-  delegate_to: localhost
-  register: keycloak_secret_stat
-
-- name: Fail with guidance if a secret file is missing
+# --- Pre-flight: the secrets must have been passed in -----------------------
+# ../deploy.sh reads them from KeePassXC and exports them. Running the playbook
+# directly without them would otherwise write empty passwords.
+- name: Check the secrets are set (run via ../deploy.sh)
   ansible.builtin.assert:
-    that: item.stat.exists
+    that: lookup('env', item) | length > 0
     fail_msg: >-
-      Missing secret file: {{ item.item }}. Copy the matching sample in
-      ansible/secrets/ (env.sample -> .env) and fill in the real values
-      from your password manager.
+      {{ item }} is not set. Deploy with ../deploy.sh, which reads it from
+      KeePassXC. See "Secrets" in README.md.
     quiet: true
-  loop: "{{ keycloak_secret_stat.results }}"
-  loop_control:
-    label: "{{ item.item }}"
+  loop:
+    - KEYCLOAK_DB_PASSWORD
+    - KEYCLOAK_ADMIN_PASSWORD
 
 # --- Docker install (official apt repo) -------------------------------------
 
@@ -93,10 +84,18 @@
     mode: "0755"
 
 - name: Deliver the secrets (.env)
+  # Both containers load it via env_file. Postgres and Keycloak share the one
+  # database password. The admin login is only used on Keycloak's very first
+  # start (empty database).
   ansible.builtin.copy:
-    src: "{{ keycloak_env_src }}"
+    content: |
+      POSTGRES_PASSWORD={{ lookup('env', 'KEYCLOAK_DB_PASSWORD') }}
+      KC_DB_PASSWORD={{ lookup('env', 'KEYCLOAK_DB_PASSWORD') }}
+      KC_BOOTSTRAP_ADMIN_USERNAME={{ keycloak_admin_username }}
+      KC_BOOTSTRAP_ADMIN_PASSWORD={{ lookup('env', 'KEYCLOAK_ADMIN_PASSWORD') }}
     dest: "{{ keycloak_data_dir }}/.env"
     mode: "0600"
+  no_log: true   # keep the passwords out of the output
 
 # --- Deploy -----------------------------------------------------------------
 

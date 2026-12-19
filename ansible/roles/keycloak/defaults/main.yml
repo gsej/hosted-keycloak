@@ -10,6 +10,7 @@ keycloak_data_dir: /opt/hosted-keycloak-data
 # The standalone deployment compose (committed in the repo).
 keycloak_compose_file: docker-compose.yml
 
-# Source of the secret .env on the CONTROL machine: ansible/secrets/.env
-# (gitignored — copy env.sample there and fill it in).
-keycloak_env_src: "{{ playbook_dir }}/secrets/.env"
+# The first admin in Keycloak's `master` realm. Its password comes from KeePassXC
+# (hosted-keycloak.admin.password) through ../deploy.sh, as does the Postgres
+# password. Keycloak creates the admin only on its very first start.
+keycloak_admin_username: admin

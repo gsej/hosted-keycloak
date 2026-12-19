@@ -18,7 +18,7 @@ Connect (OIDC) against the **`gsej`** realm.
 | Path | What |
 |---|---|
 | `infra/` | Terraform (bpg/proxmox, `m900` workspace): the LXC, plus an 8 GB volume for Postgres at `/opt/hosted-keycloak-data/postgres` |
-| `ansible/` | Installs Docker, clones this repo, delivers `.env`, builds and starts the stack, waits for `/health/ready` |
+| `ansible/` | Installs Docker, clones this repo, writes `.env` from KeePassXC, builds and starts the stack, waits for `/health/ready` |
 | `docker-compose.yml`, `code/keycloak/Dockerfile` | Postgres + Keycloak (pre-built with `kc.sh build`, run with `start --optimized`) |
 | `realm/` | A **separate** Terraform setup (`keycloak/keycloak` provider) for what's inside Keycloak: the `gsej` realm and its users (later, the apps' clients) |
 
@@ -39,9 +39,9 @@ trusts `X-Forwarded-*` headers only from `.227`.
 | Secret | Where | Used by |
 |---|---|---|
 | Deploy key | KeePassXC entry `hosted-keycloak.deploy-key`, served by its SSH agent (`ansible/secrets/deploy_key.pub` is committed) | Terraform (injects the public key), Ansible |
-| Postgres password, first admin login | `ansible/secrets/.env` (gitignored; copy `env.sample`) | Both containers |
+| Postgres password (database user `keycloak`) | KeePassXC entry `hosted-keycloak.postgres.keycloak.password` | `deploy.sh` → `POSTGRES_PASSWORD` and `KC_DB_PASSWORD` in the box's `.env`; both containers |
 | Proxmox `root@pam` password | KeePassXC entry `proxmox-m900.root.password` | `infra/` wrappers |
-| Keycloak admin password (`master` realm, user `admin`) | KeePassXC entry `hosted-keycloak.admin.password` | `realm/` wrappers (as `TF_VAR_keycloak_admin_password`): must equal `KC_BOOTSTRAP_ADMIN_PASSWORD` |
+| Keycloak admin password (`master` realm, user `admin`) | KeePassXC entry `hosted-keycloak.admin.password` | `deploy.sh` → `KC_BOOTSTRAP_ADMIN_PASSWORD` (first start only); `realm/` wrappers (as `TF_VAR_keycloak_admin_password`) |
 | gsej's initial password | KeePassXC entry `hosted-keycloak.gsej.initial-password` | `realm/` wrappers: gsej's first password, which must be changed at first login |
 
 The KeePassXC entries are in its `homelab` group, read through Secret Service
@@ -56,8 +56,7 @@ admin console instead, then update `hosted-keycloak.admin.password` in KeePassXC
 
 ## First build
 
-1. `cp ansible/secrets/env.sample ansible/secrets/.env` and fill it in. Add the
-   KeePassXC entries in "Secrets".
+1. Add the KeePassXC entries in "Secrets".
 2. `infra/plan-m900.sh`, then `infra/apply-m900.sh`: creates the LXC.
 3. Push this repo, then `./deploy.sh`: installs Docker and starts Keycloak.
 4. `realm/plan.sh`, then `realm/apply.sh`: creates the `gsej` realm and user.
