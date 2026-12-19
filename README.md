@@ -68,7 +68,7 @@ admin console instead, then update `secrets.env` and Dashlane.
 
 ## Day to day
 
-- **Redeploy** (after pushing): `./deploy.sh`.
+- **Redeploy** (after pushing): `./deploy.sh` (`./deploy.sh --check` for a dry run).
 - **Realm changes:** edit `realm/*.tf`, then `realm/plan.sh` and `realm/apply.sh`.
   Change the realm through Terraform, not the admin console, or the next apply
   undoes it.

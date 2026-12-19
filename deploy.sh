@@ -8,7 +8,8 @@
 #
 # Prerequisite: the code must already be pushed to origin/master — the box
 # builds from its own clone, not this checkout.
+# Extra args pass through to ansible-playbook, e.g. ./deploy.sh --check
 set -euo pipefail
 
 cd "$(dirname "$0")/ansible"
-ansible-playbook -i m900-inventory.ini site.yml
+ansible-playbook -i m900-inventory.ini site.yml "$@"
