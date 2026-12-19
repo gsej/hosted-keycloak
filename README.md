@@ -38,7 +38,7 @@ trusts `X-Forwarded-*` headers only from `.227`.
 
 | Secret | Where | Used by |
 |---|---|---|
-| Deploy key | `ansible/secrets/deploy_key` (gitignored; `.pub` is committed) | Terraform (injects the public key), Ansible |
+| Deploy key | KeePassXC entry `hosted-keycloak.deploy-key`, served by its SSH agent (`ansible/secrets/deploy_key.pub` is committed) | Terraform (injects the public key), Ansible |
 | Postgres password, first admin login | `ansible/secrets/.env` (gitignored; copy `env.sample`) | Both containers |
 | `TF_VAR_proxmox_m900_password` | `~/.config/homelab/secrets.env` | `infra/` |
 | `TF_VAR_keycloak_admin_password` | `~/.config/homelab/secrets.env` | `realm/`: must equal `KC_BOOTSTRAP_ADMIN_PASSWORD` |

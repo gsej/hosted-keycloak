@@ -14,9 +14,9 @@ second Terraform setup for Keycloak's own configuration.
 
 ## Rules
 
-- **Never print secret files:** `ansible/secrets/.env`,
-  `ansible/secrets/deploy_key`, `~/.config/homelab/secrets.env`, any Terraform
-  state, or `.env` on the box.
+- **Never print secrets:** values from `secret-tool` (KeePassXC),
+  `ansible/secrets/.env`, `~/.config/homelab/secrets.env`, any Terraform state,
+  or `.env` on the box.
 - **Keep images pinned:** `KEYCLOAK_VERSION` in `code/keycloak/Dockerfile` and the
   Postgres major in `docker-compose.yml`. A Postgres major upgrade needs a dump
   and restore.
